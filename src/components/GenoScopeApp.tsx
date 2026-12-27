@@ -419,9 +419,9 @@ export default function GenoScopeApp() {
                   </div>
                 ) : (
                   <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-slate-800 p-6 text-center text-xs text-slate-500">
-                    Live Ensembl &amp; ClinVar fields are shown on the left. Add
-                    your `GEMINI_API_KEY` in `.env.local` for AI plain-English
-                    interpretation.
+                    Live Ensembl &amp; ClinVar fields are shown on the left. Click
+                    &ldquo;Add Gemini Key&rdquo; (bottom-right) with your own free
+                    Google AI Studio key for AI plain-English interpretation.
                   </div>
                 )}
               </div>

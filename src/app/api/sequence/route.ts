@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { analyzeSequencePair } from "@/server/bioinformatics";
-import { callGeminiJson, hasGeminiKey } from "@/server/gemini";
+import { callGeminiJson } from "@/server/gemini";
 import { checkRateLimit } from "@/server/rateLimit";
 
 function getClientIp(req: NextRequest): string {
@@ -43,12 +43,17 @@ export async function POST(req: NextRequest) {
   try {
     const diff = analyzeSequencePair(wildType, mutant);
 
-    if (hasGeminiKey() && diff.baseChangesCount > 0) {
+    const userApiKey = (req.headers.get("x-gemini-api-key") || "").trim();
+    const userModel = req.headers.get("x-gemini-model") || undefined;
+
+    if (userApiKey && diff.baseChangesCount > 0) {
       try {
         const changedCodons = diff.codonDiffs
           .filter((c) => c.changed)
           .slice(0, 6);
         const ai = await callGeminiJson<{ summary: string }>({
+          apiKey: userApiKey,
+          model: userModel,
           systemInstruction:
             'You are a computational biologist. Return ONLY valid JSON with key "summary" (2 concise sentences) explaining the biological impact of this DNA/codon/amino-acid change.',
           prompt: `Mutation Type: ${diff.mutationType}

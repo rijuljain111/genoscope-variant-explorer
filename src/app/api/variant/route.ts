@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchLiveVariantData } from "@/server/bioApis";
-import { callGeminiJson, hasGeminiKey } from "@/server/gemini";
+import { callGeminiJson } from "@/server/gemini";
 import { checkRateLimit } from "@/server/rateLimit";
 import type { VariantAiExplanation } from "@/types/genomics";
 
@@ -45,9 +45,14 @@ export async function POST(req: NextRequest) {
     let aiExplanation: VariantAiExplanation | null = null;
     let aiNote: string | undefined;
 
-    if (hasGeminiKey()) {
+    const userApiKey = (req.headers.get("x-gemini-api-key") || "").trim();
+    const userModel = req.headers.get("x-gemini-model") || undefined;
+
+    if (userApiKey) {
       try {
         aiExplanation = await callGeminiJson<VariantAiExplanation>({
+          apiKey: userApiKey,
+          model: userModel,
           systemInstruction: `You are a genetics educator translating genomic variant annotations for non-specialists.
 Keep explanations scientifically accurate, calm, and jargon-free. Do not give personal medical diagnoses.
 Return ONLY valid JSON with exact keys:
@@ -71,7 +76,7 @@ Return ONLY valid JSON with exact keys:
       }
     } else {
       aiNote =
-        "Live Ensembl & ClinVar data loaded! Add GEMINI_API_KEY in .env.local to also generate plain-English AI explanations.";
+        "Live Ensembl & ClinVar data loaded! Click 'Add Gemini Key' (bottom-right) to add your own free key for plain-English AI explanations.";
     }
 
     return NextResponse.json({ record, aiExplanation, aiNote });
